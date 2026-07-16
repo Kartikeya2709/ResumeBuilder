@@ -1,0 +1,603 @@
+﻿"use client";
+/* eslint-disable @next/next/no-img-element */
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Icon } from "@iconify/react";
+import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
+import type { PersonalInfoItem, PersonalInfoSection, PersonalInfoLayout } from "@/types/resume";
+import { createNewPersonalInfoItem } from "@/lib/utils";
+import IconPicker from "./icon-picker";
+
+interface PersonalInfoEditorProps {
+  personalInfoSection: PersonalInfoSection;
+  avatar?: string;
+  onUpdate: (personalInfoSection: PersonalInfoSection, avatar?: string) => void;
+}
+
+/**
+ * Personal info editor component
+ */
+export default function PersonalInfoEditor({
+  personalInfoSection,
+  avatar,
+  onUpdate,
+}: PersonalInfoEditorProps) {
+  const avatarUrl = avatar || "";
+  const showLabels = personalInfoSection?.showPersonalInfoLabels !== false;
+  const layout: PersonalInfoLayout = personalInfoSection?.layout ?? { mode: 'grid', itemsPerRow: 2 };
+  const avatarType = personalInfoSection?.avatarType === "idPhoto" ? "idPhoto" : "default";
+  const isIdPhoto = avatarType === "idPhoto";
+  const avatarShape = isIdPhoto ? "square" : (personalInfoSection?.avatarShape === "square" ? "square" : "circle");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Extract personalInfo to local variable to simplify code, use empty array if personalInfoSection does not exist
+  const personalInfo = personalInfoSection?.personalInfo || [];
+
+  /**
+   * Handle drag sort end event
+   */
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+
+    const source = result.source;
+    const destination = result.destination;
+
+    if (source.index === destination.index) return;
+
+    const sortedPersonalInfo = [...personalInfo]
+      .sort((a, b) => a.order - b.order);
+
+    const [movedItem] = sortedPersonalInfo.splice(source.index, 1);
+    sortedPersonalInfo.splice(destination.index, 0, movedItem);
+
+    // Update order field
+    const updatedPersonalInfo = sortedPersonalInfo.map((item, index) => ({
+      ...item,
+      order: index
+    }));
+
+    onUpdate({
+      ...personalInfoSection,
+      personalInfo: updatedPersonalInfo
+    }, avatarUrl);
+  };
+
+  /**
+   * Toggle label display
+   */
+  const toggleShowLabels = () => {
+    if (!personalInfoSection) return;
+    const newShowLabels = !showLabels;
+    onUpdate({
+      ...personalInfoSection,
+      showPersonalInfoLabels: newShowLabels
+    });
+  };
+
+  /**
+   * Toggle layout mode
+   */
+  const toggleLayoutMode = () => {
+    if (!personalInfoSection) return;
+    const newMode = layout.mode === 'inline' ? 'grid' : 'inline';
+    const newLayout: PersonalInfoLayout = { ...layout, mode: newMode as 'inline' | 'grid' };
+    onUpdate({
+      ...personalInfoSection,
+      layout: newLayout
+    });
+  };
+
+  /**
+   * Toggle avatar display style (circle / square)
+   */
+  const toggleAvatarShape = () => {
+    if (!personalInfoSection || isIdPhoto) return;
+    const newShape = avatarShape === "circle" ? "square" : "circle";
+    onUpdate({
+      ...personalInfoSection,
+      avatarShape: newShape,
+    });
+  };
+
+  const handleAvatarTypeChange = (value: "default" | "idPhoto") => {
+    if (!personalInfoSection) return;
+    const nextShape = value === "idPhoto"
+      ? "square"
+      : (personalInfoSection.avatarShape === "square" ? "square" : "circle");
+    onUpdate({
+      ...personalInfoSection,
+      avatarType: value,
+      avatarShape: nextShape,
+    });
+  };
+
+  /**
+   * Set number of columns per row
+   */
+  const handleItemsPerRowChange = (itemsPerRow: 1 | 2 | 3 | 4 | 5 | 6) => {
+    if (!personalInfoSection) return;
+    const newLayout: PersonalInfoLayout = {
+      ...layout,
+      mode: 'grid',
+      itemsPerRow
+    };
+    onUpdate({
+      ...personalInfoSection,
+      layout: newLayout
+    });
+  };
+
+
+
+  useEffect(() => {
+    if (!avatar) return;
+    // avatarUrl is derived from props; no local setState
+  }, [avatar]);
+
+  useEffect(() => {
+    // Sync personalInfoSection changes, update local state
+    if (personalInfoSection) {
+      // showLabels derived from props
+
+      // Update layout state
+      if (personalInfoSection.layout) {
+        // layout derived from props
+      }
+    }
+  }, [personalInfoSection]);
+
+  /**
+   * Handle file upload
+   */
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!personalInfoSection) return;
+    const file = event.target.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64 = e.target?.result as string;
+        onUpdate({
+          ...personalInfoSection,
+          personalInfo: personalInfo
+        }, base64);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  /**
+   * Update personal info item
+   */
+  const updatePersonalInfoItem = (
+    id: string,
+    updates: Partial<PersonalInfoItem>
+  ) => {
+    if (!personalInfoSection) return;
+    const updatedInfo = personalInfo.map((item) =>
+      item.id === id ? { ...item, ...updates } : item
+    );
+    onUpdate({
+      ...personalInfoSection,
+      personalInfo: updatedInfo
+    }, avatarUrl);
+  };
+
+  /**
+   * Add new personal info item
+   */
+  const addPersonalInfoItem = () => {
+    if (!personalInfoSection) return;
+    const newItem = createNewPersonalInfoItem();
+    onUpdate({
+      ...personalInfoSection,
+      personalInfo: [...personalInfo, newItem]
+    }, avatarUrl);
+  };
+
+  /**
+   * Delete personal info item
+   */
+  const removePersonalInfoItem = (id: string) => {
+    if (!personalInfoSection) return;
+    const updatedInfo = personalInfo.filter((item) => item.id !== id);
+
+    // If after deletion, current column count exceeds remaining item count, auto-adjust column count
+    const maxCols = Math.max(Math.min(6, updatedInfo.length), 1);
+    const currentCols = layout.itemsPerRow || 2;
+    let newLayout = { ...layout };
+
+    if (currentCols > maxCols) {
+      newLayout = {
+        ...layout,
+        itemsPerRow: maxCols as 1 | 2 | 3 | 4 | 5 | 6
+      };
+    }
+
+    onUpdate({
+      ...personalInfoSection,
+      personalInfo: updatedInfo,
+      layout: newLayout
+    }, avatarUrl);
+  };
+
+  /**
+   * Handle avatar URL change
+   */
+  const handleAvatarChange = (url: string) => {
+    if (!personalInfoSection) return;
+    onUpdate(personalInfoSection, url);
+  };
+
+  return (
+    <Card className="section-card">
+      <div className="section-header">
+        <div className="flex items-center gap-2">
+          <Icon icon="mdi:account-circle" className="w-5 h-5 text-primary" />
+          <h2 className="section-title">Personal Info</h2>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          <Select
+            value={avatarType}
+            onValueChange={(value) => handleAvatarTypeChange(value as "default" | "idPhoto")}
+          >
+            <SelectTrigger className="h-9 w-28">
+              <SelectValue placeholder="Avatar Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">Normal Avatar</SelectItem>
+              <SelectItem value="idPhoto">ID Photo</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={toggleAvatarShape}
+            className="gap-2 bg-transparent"
+            disabled={isIdPhoto}
+          >
+            <Icon
+              icon={avatarShape === "circle" ? "mdi:checkbox-blank-circle-outline" : "mdi:checkbox-blank-outline"}
+              className="w-4 h-4"
+            />
+            {avatarShape === "circle" ? "Circle Avatar" : "Square Avatar"}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={toggleLayoutMode}
+            className="gap-2 bg-transparent"
+          >
+            <Icon icon={layout.mode === 'inline' ? "mdi:view-column" : "mdi:view-sequential"} className="w-4 h-4" />
+            {layout.mode === 'inline' ? "Single Line" : "Multi Line"}
+          </Button>
+
+          {/* Per-row column selector - only shown in grid mode */}
+          {layout.mode === 'grid' && (
+            <>
+              <Select
+                value={String(layout.itemsPerRow || 2)}
+                onValueChange={(value) => handleItemsPerRowChange(Number(value) as 1 | 2 | 3 | 4 | 5 | 6)}
+              >
+                <SelectTrigger className="h-9 w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[1, 2, 3, 4, 5, 6].map((num) => {
+                    const maxCols = Math.max(Math.min(6, personalInfo.length), 1);
+                    if (num > maxCols) return null;
+                    return (
+                      <SelectItem key={num} value={String(num)}>
+                        {num} cols
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+            </>
+          )}
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={toggleShowLabels}
+            className="gap-2 bg-transparent"
+          >
+            <Icon icon={showLabels ? "mdi:eye-off" : "mdi:eye"} className="w-4 h-4" />
+            {showLabels ? "Hide Labels" : "Show Labels"}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={addPersonalInfoItem}
+            className="gap-2 bg-transparent"
+          >
+            <Icon icon="mdi:plus" className="w-4 h-4" />
+            Add Info
+          </Button>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {/* Avatar settings */}
+        <div className="form-group">
+          <Label className="form-label">Avatar</Label>
+          <div className="flex items-center gap-4">
+            <div
+              className={`w-16 h-16 border-2 border-dashed border-border flex items-center justify-center overflow-hidden hover:cursor-pointer hover:border-primary ${avatarShape === "square" ? "rounded-none" : "rounded-full"}`}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt="Avatar preview"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <Icon
+                  icon="mdi:account"
+                  className="w-8 h-8 text-muted-foreground"
+                />
+              )}
+            </div>
+            <div className="flex-1">
+              <Input
+                value={avatarUrl}
+                onChange={(e) => handleAvatarChange(e.target.value)}
+                placeholder="Enter avatar image URL or click avatar to upload"
+                className="mb-2 placeholder:text-gray-400 border border-border"
+              />
+              <p className="text-xs text-gray-400 pl-3">
+                {isIdPhoto ? "ID photo mode: fixed square display, circle avatar not supported." : "Recommended to use 1:1 ratio image"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Personal info item list */}
+        <DragDropContext onDragEnd={handleDragEnd}>
+          <Droppable droppableId="personal-info-list">
+            {(provided) => (
+              <div ref={provided.innerRef} {...provided.droppableProps} className="space-y-3">
+                {personalInfo
+                  .sort((a, b) => a.order - b.order)
+                  .map((item, index) => (
+                    <Draggable key={item.id} draggableId={item.id} index={index}>
+                      {(provided, snapshot) => (
+                        <div
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          className={snapshot.isDragging ? 'opacity-50' : ''}
+                        >
+                          <div className="flex-1">
+                            <PersonalInfoItemEditor
+                              item={item}
+                              onUpdate={(updates) => updatePersonalInfoItem(item.id, updates)}
+                              onRemove={() => removePersonalInfoItem(item.id)}
+                              dragHandleProps={provided.dragHandleProps}
+                              isDragging={snapshot.isDragging}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                {provided.placeholder}
+              </div>
+            )}
+          </Droppable>
+        </DragDropContext>
+
+        {personalInfo.length === 0 && (
+          <div className="text-center py-8 text-muted-foreground">
+            <Icon
+              icon="mdi:information-outline"
+              className="w-8 h-8 mx-auto mb-2 opacity-50"
+            />
+            <p className="text-sm">No personal info yet, click "Add Info" to start editing</p>
+          </div>
+        )}
+      </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileUpload}
+        style={{ display: "none" }}
+      />
+    </Card>
+  );
+}
+
+/**
+ * Personal info item editor
+ */
+interface PersonalInfoItemEditorProps {
+  item: PersonalInfoItem;
+  onUpdate: (updates: Partial<PersonalInfoItem>) => void;
+  onRemove: () => void;
+  dragHandleProps?: DraggableProvidedDragHandleProps | null;
+  isDragging?: boolean;
+}
+
+function PersonalInfoItemEditor({
+  item,
+  onUpdate,
+  onRemove,
+  dragHandleProps,
+  isDragging,
+}: PersonalInfoItemEditorProps) {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  return (
+    <div className="flex items-start gap-2 p-2 border rounded-lg bg-muted/30">
+      {/* Icon selection */}
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            className="icon-button-personal-info bg-transparent w-8 h-8 p-0 flex items-center justify-center flex-shrink-0"
+          >
+            {item.icon && (
+              <svg
+                width={16}
+                height={16}
+                viewBox="0 0 24 24"
+                className="text-muted-foreground"
+                dangerouslySetInnerHTML={{ __html: item.icon }}
+              />
+            )}
+          </Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Select Icon</DialogTitle>
+          </DialogHeader>
+          <IconPicker
+            selectedIcon={item.icon}
+            onSelect={(icon) => onUpdate({ icon })}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* Single-line layout: Label | Type | Value Input | Delete | Drag Handle */}
+      <div className="flex-1 flex items-end gap-2 min-w-0">
+        {/* Label */}
+        <div className="flex-[0_0_auto] min-w-[80px] max-w-[120px]">
+          <div className="h-8 flex flex-col justify-end">
+            <Input
+              value={item.label}
+              onChange={(e) => onUpdate({ label: e.target.value })}
+              placeholder="Label"
+              className="h-8 placeholder:text-gray-400 text-sm"
+            />
+          </div>
+        </div>
+
+        {/* Type selection */}
+        <div className="flex-[0_0_auto] w-[60px]">
+          <div className="h-8 flex flex-col justify-end">
+            <Select
+              value={item.value.type || "text"}
+              onValueChange={(value: "text" | "link") => onUpdate({ value: { ...item.value, type: value } })}
+            >
+              <SelectTrigger className="h-8 py-0 px-2 text-xs border-gray-200">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="text">Text</SelectItem>
+                <SelectItem value="link">Link</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Value input */}
+        <div className="flex-1 min-w-0">
+          {item.value.type === "link" ? (
+            <div className="flex gap-1 h-8">
+              <div className="flex-1 h-8 flex flex-col justify-end min-w-0">
+                <Input
+                  value={item.value.content}
+                  onChange={(e) => onUpdate({ value: { ...item.value, content: e.target.value } })}
+                  placeholder="Link URL"
+                  className="h-8 w-full placeholder:text-gray-400 text-sm"
+                />
+              </div>
+              <div className="flex-1 h-8 flex flex-col justify-end min-w-0">
+                <Input
+                  value={item.value.title || ""}
+                  onChange={(e) => onUpdate({ value: { ...item.value, title: e.target.value } })}
+                  placeholder="Display title"
+                  className="h-8 w-full placeholder:text-gray-400 text-sm"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="h-8 flex flex-col justify-end">
+              <Input
+                value={item.value.content}
+                onChange={(e) => onUpdate({ value: { ...item.value, content: e.target.value } })}
+                placeholder="Content"
+                className="h-8 w-full placeholder:text-gray-400 text-sm"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Delete button and drag handle group */}
+        <div className="flex items-center gap-1 flex-[0_0_auto]">
+          {/* Delete button */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowDeleteConfirm(true)}
+            className="icon-button text-destructive hover:text-destructive h-8 w-8 p-0 flex-shrink-0"
+          >
+            <Icon icon="mdi:delete" className="w-4 h-4" />
+          </Button>
+
+          {/* Drag handle */}
+          <div
+            {...dragHandleProps}
+            className={`flex items-center justify-center w-8 h-8 rounded cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground flex-shrink-0 ${isDragging ? 'text-foreground' : ''}`}
+          >
+            <Icon icon="mdi:drag" className="w-4 h-4" />
+          </div>
+        </div>
+      </div>
+
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Delete</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this personal info item? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                onRemove();
+                setShowDeleteConfirm(false);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

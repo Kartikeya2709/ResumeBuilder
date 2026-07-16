@@ -1,0 +1,530 @@
+/* Print-specific styles */
+@media print {
+
+  /* Preview page root container: remove fixed height and overflow clipping to allow content to span pages */
+  .pdf-preview-page-root {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .pdf-preview-page-root .overflow-hidden,
+  .pdf-preview-page-root .h-screen,
+  .pdf-preview-page-root .min-h-screen,
+  .pdf-preview-page-root .flex-1,
+  .pdf-preview-page-root [style*="overflow: hidden"] {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Page settings */
+  @page {
+    size: A4;
+    margin: 1cm;
+  }
+
+  /* Color and background: ensure browser printing preserves background colors and renders accurately */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Hide elements not needed for printing */
+  .no-print {
+    display: none !important;
+  }
+
+  /* Ensure resume content fills the entire page */
+  .resume-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+  }
+
+  /* Override preview mode screen styles when printing to avoid extra blank pages from width/padding stacking */
+  .pdf-preview-mode .resume-content {
+    width: auto !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Optimize fonts and spacing when printing */
+  body {
+    font-size: 11pt !important;
+    /* Allow child elements (like .leading-none) to override line height */
+    line-height: 1.45;
+    color: #000 !important;
+    background: white !important;
+    font-family: "Microsoft YaHei", "SimSun", "Arial", sans-serif !important;
+  }
+
+  /* Pagination strategy:
+      When a module (e.g., "Work Experience") has a lot of content, if the remaining space on the current page
+      is insufficient to accommodate the entire module, the browser moves the whole module to the next page,
+      leaving a large blank area at the bottom of the previous page.
+      Here we allow normal pagination within modules, delegating the responsibility of
+      "keeping the title from staying alone at the bottom of the page" to .module-title below. */
+  .resume-module {
+    margin-bottom: 12pt !important;
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+
+  /* Title style optimization */
+  .resume-title {
+    font-size: 16pt !important;
+    font-weight: bold !important;
+    margin-bottom: 10pt !important;
+    color: #000 !important;
+    /* Respect existing text-left/text-center classes on the page, do not force alignment */
+  }
+
+  .module-title {
+    font-size: 13pt !important;
+    font-weight: bold !important;
+    margin-bottom: 6pt !important;
+    margin-top: 8pt !important;
+    border-bottom: 1px solid var(--border) !important;
+    padding-bottom: 3pt !important;
+    color: #000 !important;
+    page-break-after: avoid;
+  }
+
+  /* Personal info styles */
+  .personal-info {
+    margin-bottom: 12pt !important;
+    page-break-after: avoid;
+  }
+
+  .personal-info-item {
+    display: inline-flex !important;
+    align-items: center !important;
+    column-gap: 2pt !important;
+    margin-right: 0 !important;
+    margin-bottom: 3pt !important;
+    font-size: 10pt !important;
+    color: #000 !important;
+  }
+
+  /* Override: when personal info uses grid layout, maintain column alignment and space-between distribution */
+  .personal-info-grid {
+    display: grid !important;
+    justify-content: space-between !important;
+    column-gap: 0 !important;
+    width: 100% !important;
+  }
+
+  .personal-info-grid .personal-info-item {
+    display: inline-flex !important;
+    align-items: center !important;
+    margin-right: 0 !important;
+    /* Spacing controlled by space-between */
+  }
+
+  /* Do not force truncation, keep consistent with preview */
+
+  /* Avatar handling when printing: do not force size, allow stretching with parent container height in non-centered mode */
+  .resume-avatar {
+    border-radius: 50% !important;
+    border: 1pt solid #ccc !important;
+    object-fit: cover !important;
+  }
+
+  .resume-avatar.avatar-square {
+    border-radius: 0 !important;
+  }
+
+  .resume-avatar.is-id-photo {
+    width: 25mm !important;
+    height: 35mm !important;
+  }
+
+  .resume-avatar-wrapper.is-id-photo {
+    width: 25mm !important;
+    min-width: 25mm !important;
+  }
+
+  .resume-avatar-wrapper {
+    margin-left: 12px !important;
+  }
+
+  .resume-header-left.id-photo-distribute {
+    min-height: 35mm !important;
+    align-self: stretch !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+
+  .resume-header-left.id-photo-distribute .resume-title,
+  .resume-header-left.id-photo-distribute .job-intention-line,
+  .resume-header-left.id-photo-distribute .personal-info-row {
+    margin-bottom: 0 !important;
+  }
+
+  /* Icon handling when printing: make icon height consistent with text height */
+  .resume-icon {
+    width: 1em !important;
+    height: 1em !important;
+    margin-right: 0 !important;
+    vertical-align: middle !important;
+    display: block !important;
+    color: #333 !important;
+  }
+
+  /* Module content styles */
+  .resume-module h3 {
+    font-size: 11pt !important;
+    font-weight: 600 !important;
+    margin-bottom: 2pt !important;
+    color: #000 !important;
+  }
+
+  .resume-module .text-sm {
+    font-size: 10pt !important;
+    line-height: 1.6 !important;
+    color: #000 !important;
+  }
+
+  .resume-module .text-muted-foreground {
+    color: #666 !important;
+  }
+
+  /* Time range styles */
+  .time-range {
+    font-size: 9pt !important;
+    color: #666 !important;
+    font-style: italic !important;
+  }
+
+  /* Content text styles */
+  .module-content {
+    font-size: 10pt !important;
+    line-height: 1.4 !important;
+    color: #000 !important;
+    white-space: pre-wrap !important;
+    word-wrap: break-word !important;
+  }
+
+  /* Ensure list items display correctly */
+  ul,
+  ol {
+    margin: 0 !important;
+    padding-left: 15pt !important;
+  }
+
+  li:not(:last-child) {
+    margin-bottom: 5pt !important;
+    font-size: 10pt !important;
+    line-height: 1.6 !important;
+  }
+
+  /* Top-level paragraphs (not within lists): add paragraph spacing and line height */
+  .resume-content .ProseMirror>p {
+    margin: 0 0 5pt 0 !important;
+    line-height: 1.6 !important;
+  }
+
+  /* Top-level list blocks: add block spacing after the list to avoid merging with next paragraph */
+  .resume-content .ProseMirror>ul,
+  .resume-content .ProseMirror>ol {
+    margin: 0 0 5pt 0 !important;
+  }
+
+  /* When a paragraph immediately follows a list: add leading distance to avoid sticking */
+  .resume-content .ProseMirror>ol+p,
+  .resume-content .ProseMirror>ul+p {
+    margin-top: 5pt !important;
+  }
+
+  /* Module rows: remove trailing block margin inside grid cells so vertical centering is balanced */
+  .resume-content .resume-module .grid>div .ProseMirror>p:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  .resume-content .resume-module .grid>div .ProseMirror>ul:last-child,
+  .resume-content .resume-module .grid>div .ProseMirror>ol:last-child {
+    margin-bottom: 0 !important;
+  }
+
+  /* Uniform row spacing of 5pt, equivalent to top-level paragraph spacing */
+  .resume-content .resume-module .grid+.grid {
+    margin-top: 5pt !important;
+  }
+
+  /* Print: vertically center single-line content within minimum height */
+  .resume-content .resume-module .grid>div .ProseMirror {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+
+  /* Link styles */
+  a {
+    /* PDF/Print: use color to distinguish links, no underline by default */
+    text-decoration: none !important;
+  }
+
+  /* Force page break */
+  .page-break {
+    page-break-before: always !important;
+  }
+
+  /* Avoid orphan lines */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    page-break-after: avoid !important;
+  }
+
+  /* Table styles (if any) */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+
+  th,
+  td {
+    border: 1pt solid #ccc !important;
+    padding: 3pt !important;
+    font-size: 10pt !important;
+  }
+}
+
+/* Print preview styles (expand nesting to avoid being ignored in production) */
+.printing .no-print {
+  display: none;
+}
+
+/* Apply the same styles during print preview */
+.printing .resume-content {
+  background: white;
+  color: black;
+}
+
+/* Ensure no container scrollbars when printing, to avoid being printed into the PDF */
+@media print {
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .pdf-fallback-container {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .pdf-fallback-container .pdf-preview-mode {
+    overflow: visible !important;
+  }
+}
+
+/* Screen preview (card preview on the right side of the editor) line height optimization, only applies to resume preview container */
+.resume-preview.resume-content {
+  line-height: 1.55;
+  font-size: 11pt;
+}
+
+.resume-preview.resume-content .ProseMirror>p {
+  margin: 0 0 0.6em 0 !important;
+  line-height: 1.6 !important;
+}
+
+/* Preview: top-level list block spacing */
+.resume-preview.resume-content .ProseMirror>ul,
+.resume-preview.resume-content .ProseMirror>ol {
+  margin: 0 0 0.6em 0 !important;
+}
+
+/* Preview: when a paragraph follows a list, add symmetric leading distance */
+.resume-preview.resume-content .ProseMirror>ol+p,
+.resume-preview.resume-content .ProseMirror>ul+p {
+  margin-top: 0.6em !important;
+}
+
+/* Preview: vertically center single-line content in 40px grid cells */
+.resume-preview.resume-content .resume-module .grid>div .ProseMirror {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.resume-preview.resume-content .resume-module .grid>div .ProseMirror>p:last-child {
+  margin-bottom: 0 !important;
+  /* Remove inner padding for vertical centering of single-line cells */
+}
+
+.resume-preview.resume-content .resume-module .grid>div .ProseMirror>ul:last-child,
+.resume-preview.resume-content .resume-module .grid>div .ProseMirror>ol:last-child {
+  margin-bottom: 0 !important;
+  /* Lists also leave no trailing margin inside cells */
+}
+
+.resume-preview.resume-content .resume-module .grid+.grid {
+  margin-top: 0.6em !important;
+  /* All controlled by row spacing */
+}
+
+.resume-preview.resume-content li:not(:last-child) {
+  margin-bottom: 0.6em !important;
+  line-height: 1.6 !important;
+}
+
+/* PDF preview mode styles (expand nesting to ensure production availability) */
+.pdf-preview-mode .resume-content {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  padding: 1cm;
+  font-size: 11pt;
+  line-height: 1.55;
+  color: #000;
+  font-family: "Microsoft YaHei", "SimSun", "Arial", sans-serif;
+}
+
+.pdf-preview-mode .resume-title {
+  font-size: 16pt;
+  font-weight: bold;
+  margin-bottom: 10pt;
+  color: #000;
+}
+
+.pdf-preview-mode .module-title {
+  font-size: 13pt;
+  font-weight: bold;
+  margin-bottom: 6pt;
+  margin-top: 8pt;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 3pt;
+  color: #000;
+}
+
+.pdf-preview-mode .personal-info-item {
+  font-size: 10pt;
+  color: #000;
+  margin-right: 8pt;
+  margin-bottom: 3pt;
+  column-gap: 2pt;
+  align-items: center;
+}
+
+.pdf-preview-mode .personal-info-grid {
+  display: grid;
+  justify-content: space-between;
+  column-gap: 0;
+}
+
+.pdf-preview-mode .personal-info-grid .personal-info-item {
+  display: inline-flex;
+  margin-right: 0;
+}
+
+/* Do not force truncation, keep consistent with preview */
+.pdf-preview-mode .resume-icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 0;
+  display: block;
+  color: #333;
+}
+
+.pdf-preview-mode .resume-avatar-wrapper {
+  margin-left: 12px;
+}
+
+.resume-avatar.is-id-photo {
+  width: 25mm;
+  height: 35mm;
+}
+
+.resume-avatar-wrapper.is-id-photo {
+  width: 25mm;
+  min-width: 25mm;
+}
+
+.resume-header-left.id-photo-distribute {
+  min-height: 35mm;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.resume-header-left.id-photo-distribute .resume-title,
+.resume-header-left.id-photo-distribute .job-intention-line,
+.resume-header-left.id-photo-distribute .personal-info-row {
+  margin-bottom: 0 !important;
+}
+
+.pdf-preview-mode .module-content {
+  font-size: 10pt;
+  line-height: 1.4;
+  color: #000;
+  white-space: pre-wrap;
+}
+
+/* Preview: spacing and line height for top-level paragraphs and lists */
+.pdf-preview-mode .resume-content .ProseMirror>p {
+  margin: 0 0 0.6em 0 !important;
+  line-height: 1.6 !important;
+}
+
+.pdf-preview-mode .resume-content .ProseMirror>ul,
+.pdf-preview-mode .resume-content .ProseMirror>ol {
+  margin: 0 0 0.6em 0 !important;
+}
+
+/* PDF preview: vertically center within 40px minimum height grid cells */
+.pdf-preview-mode .resume-content .resume-module .grid>div .ProseMirror {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Module rows: halve trailing margin, compensate with leading */
+.pdf-preview-mode .resume-content .resume-module .grid>div .ProseMirror>p:last-child {
+  margin-bottom: 0 !important;
+  /* Same as above: remove trailing margin inside grid cells */
+}
+
+.pdf-preview-mode .resume-content .resume-module .grid>div .ProseMirror>ul:last-child,
+.pdf-preview-mode .resume-content .resume-module .grid>div .ProseMirror>ol:last-child {
+  margin-bottom: 0 !important;
+}
+
+.pdf-preview-mode .resume-content .resume-module .grid+.grid {
+  margin-top: 0.6em !important;
+  /* Consistent with top-level paragraph spacing */
+}
+
+.pdf-preview-mode .resume-content .ProseMirror li:not(:last-child) {
+  margin-bottom: 0.6em !important;
+  line-height: 1.6 !important;
+}
+
+/* --- Safety fallback for preview spacing between paragraphs and lists --- */
+/* If a paragraph is immediately followed by a list, ensure a 0.6em gap even
+   when the paragraph's bottom margin is overridden by other rules. */
+.resume-preview.resume-content .ProseMirror>p:has(+ ol),
+.resume-preview.resume-content .ProseMirror>p:has(+ ul) {
+  margin-bottom: 0 !important;
+}
+
+.resume-preview.resume-content .ProseMirror>p+ol,
+.resume-preview.resume-content .ProseMirror>p+ul {
+  margin-top: 0.6em !important;
+}
